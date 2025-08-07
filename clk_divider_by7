@@ -1,0 +1,57 @@
+`timescale 1ns / 1ps
+module d_ff(
+input d,clk,rst,
+output reg q
+    );
+    always @(posedge clk)
+    begin
+    if(rst)
+    q=0;
+    else
+    q=d;
+    end
+    
+endmodule
+
+
+module clk_divider_by7(
+input clk,rst,
+output q
+    );
+    wire t1,t2,t3,t4;
+    d_ff A((~t3*~t2*~t1)|(~t1*(t2^t3)),clk,rst,t1);
+    d_ff B((~t3*(t1^t2))|(t3*~t2*t1),clk,rst,t2);
+    d_ff C((~t3*t2*t1)|(t3*~t2),clk,rst,t3);
+    d_ff D(t3,~clk,rst,t4);
+    
+    assign q=t3|t4;
+    
+endmodule
+
+
+
+//Testbench Code
+`timescale 1ns / 1ps
+ module clk_divider_by7_tb();
+reg clk,rst;
+wire q;
+clk_divider_by7 dut(clk,rst,q);
+
+initial
+clk=1;
+
+always 
+#5 clk=~clk;
+
+initial
+begin
+rst=1;
+#10
+rst=0;
+#200
+$stop;
+end
+
+endmodule                     
+
+                      
